@@ -7,25 +7,48 @@
 ## 動作環境
 - OS: Ubuntu 24.04 LTS
 - ROS 2: Jazzy Jalisco
-- 依存パッケージ: `rclpy`, `std_msgs`, `std_srvs`
+- 依存 ROS 2 パッケージ: `rclpy`, `std_msgs`, `std_srvs`
+- ROS 2 以外の追加ライブラリ: 不要（Python 標準ライブラリ `os`, `shutil` のみ使用）
 
 ## ノードと通信仕様
 - `disk_guard_node`
-  - パブリッシュ: `/disk_usage_pct` (`std_msgs/msg/Float32`) — ディスク使用率（%）を定期配信
-  - サービス: `/disk_guard_status` (`std_srvs/srv/Trigger`) — 閾値未満なら `success: true`、以上なら `success: false` と状態・警告回数を返却
+  - パブリッシュ: `/disk_usage_pct` (`std_msgs/msg/Float32`) — 指定パスのディスク使用率（%）を定期配信
+  - サービス: `/disk_guard_status` (`std_srvs/srv/Trigger`) — 使用率が閾値未満なら `success: true` (`[OK]`)、以上なら `success: false` (`[WARNING]`) と使用率・閾値・警告回数を返却
   - サービス: `/disk_guard_strict_mode` (`std_srvs/srv/SetBool`) — `true` で厳格閾値へ切替、`false` で通常閾値へ復帰
-  - パラメータ: `target_path` (既定 `/`), `warning_threshold_pct` (既定 `85.0`), `strict_threshold_pct` (既定 `50.0`), `period_sec` (既定 `1.0`)
+  - パラメータ:
+    - `target_path` (既定 `/`) — 監視対象のパス（存在しない場合は `/` にフォールバック）
+    - `warning_threshold_pct` (既定 `85.0`) — 通常時の警告閾値（%）
+    - `strict_threshold_pct` (既定 `50.0`) — 厳格モード時の警告閾値（%）
+    - `period_sec` (既定 `1.0`) — 計測・配信周期（秒、最小 `0.1`）
 
-## ビルドと実行
+## 実行手順
 ```bash
-$mkdir -p ~/ros2_ws/src$ ln -s $(pwd)/disk_guard ~/ros2_ws/src/disk_guard$ cd ~/ros2_ws
+$ mkdir -p ~/ros2_ws/src
+$cd ~/ros2_ws/src$ git clone [https://github.com/Haruku25c1031/disk_guard_ros2.git](https://github.com/Haruku25c1031/disk_guard_ros2.git)
+$ cd ~/ros2_ws
 $colcon build --packages-select disk_guard$ source install/setup.bash
-$ ros2 run disk_guard disk_guard_node --ros-args -p warning_threshold_pct:=80.0
+$ ros2 run disk_guard disk_guard_node
+```
+
+パラメータを指定して起動する例:
+
+```bash
+$ ros2 run disk_guard disk_guard_node --ros-args -p target_path:=/home -p warning_threshold_pct:=80.0 -p period_sec:=0.5
+```
+
+別の端末で環境を読み込み、通信を確認する例:
+
+```bash
+$ source /opt/ros/jazzy/setup.bash
+$ source ~/ros2_ws/install/setup.bash
+$ ros2 topic echo --once /disk_usage_pct
+$ros2 service call /disk_guard_status std_srvs/srv/Trigger$ ros2 service call /disk_guard_strict_mode std_srvs/srv/SetBool "{data: true}"
+$ ros2 service call /disk_guard_strict_mode std_srvs/srv/SetBool "{data: false}"
 ```
 
 ## テスト
 ```bash
-$ ROS_WS=~/ros2_ws bash ~/ros2_ws/src/disk_guard/test/test.bash
+$ ROS_WS=~/ros2_ws bash ~/ros2_ws/src/disk_guard_ros2/disk_guard/test/test.bash
 ```
 
 ## ライセンス・著作権

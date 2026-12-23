@@ -16,7 +16,7 @@ jobs:
       - name: Build and test ROS 2 package
         shell: bash
         run: |
-          set -euo pipefail
+          set -eo pipefail
           mkdir -p /tmp/ros2_ws/src
           ln -s "$GITHUB_WORKSPACE/disk_guard" /tmp/ros2_ws/src/disk_guard
           source /opt/ros/jazzy/setup.bash

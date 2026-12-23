@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Haruki Kanno
 # SPDX-License-Identifier: BSD-3-Clause
 
-set -euo pipefail
+set -eo pipefail
 
 source /opt/ros/jazzy/setup.bash
 if [ -f "${ROS_WS:-/tmp/ros2_ws}/install/setup.bash" ]; then

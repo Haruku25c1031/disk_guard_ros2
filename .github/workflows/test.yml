@@ -1,0 +1,25 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ros2-test:
+    runs-on: ubuntu-latest
+    container:
+      image: ros:jazzy
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build and test ROS 2 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ros2_ws/src
+          ln -s "$GITHUB_WORKSPACE/disk_guard" /tmp/ros2_ws/src/disk_guard
+          source /opt/ros/jazzy/setup.bash
+          cd /tmp/ros2_ws
+          colcon build --packages-select disk_guard
+          ROS_WS=/tmp/ros2_ws bash "$GITHUB_WORKSPACE/disk_guard/test/test.bash"
